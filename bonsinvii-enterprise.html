@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Bonsinvii Ali Enterprise | Wa, Ghana | Innovation & Creativity</title>
+<meta name="description" content="Premium multimedia, online applications (Passport, WAEC checkers), mobile banking, CCTV, tech development at Jonga Junction, Wa-UWR Ghana." />
+<meta name="keywords" content="Bonsinvii Ali, ICT Wa Ghana, WAEC checker Wa, MoMo Wa, CCTV Wa, Ghana Passport Wa" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.8.0/Recharts.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        primary: '#0B1F5B',
+        accent: '#3FAE2A',
+        gold: '#FFD700'
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes pingPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .fade-in { animation: fadeIn 0.3s ease-out; }
+  .slide-right { animation: slideRight 0.25s ease-out; }
+  .ping { animation: pingPulse 1.5s ease-in-out infinite; }
+  .dark-bg { background-color: #0a0f1e; }
+  @media print {
+    .no-print { display: none !important; }
+    #print-area { position: absolute; left:0; top:0; width:100%; padding:20px; background:white; }
+    body * { visibility: hidden; }
+    #print-area, #print-area * { visibility: visible; }
+  }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+<div id="root"></div>
+<script>
+const { useState, useEffect, useRef, useCallback } = React;
+const { createElement: h, Fragment } = React;
+
+// ============================================================
+// DATA SEED
+// ============================================================
+const SEED_PRODUCTS = [
+  { id:'prod_1', name:'Smart CCTV Camera Bundle (Dome Kits)', description:'HD 1080p outdoor/indoor dome camera with night vision, motion alerts, and mobile monitoring.', price:450, discountPercentage:10, image:'https://images.unsplash.com/photo-1557862921-37829c790f19?w=600&q=80', category:'electrical', inventory:15, flashSale:true, featured:true, rating:4.8, reviews:[{id:'rev_1',customerName:'Kwesi Mensah',rating:5,comment:'Excellent! Bonsinvii team did the networking at my shop.',date:'2026-05-15'}] },
+  { id:'prod_2', name:'5-Way Power Extension Strip with Surge Protection', description:'Protect your appliances with 5-plug gold-plated surge protection safety extension.', price:75, discountPercentage:0, image:'https://images.unsplash.com/photo-1563206767-5b18f218e8de?w=600&q=80', category:'electrical', inventory:50, flashSale:false, featured:true, rating:4.5, reviews:[] },
+  { id:'prod_3', name:'WAEC WASSCE Results Checker Card - Instant Code', description:'Official WAEC voucher with Pin and Serial to verify WASSCE or BECE results online immediately.', price:35, discountPercentage:5, image:'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?w=600&q=80', category:'vouchers', inventory:500, flashSale:true, featured:true, rating:4.9, reviews:[] },
+  { id:'prod_4', name:'Dual-Band Gigabit WiFi Router (TP-Link)', description:'Excellent for small enterprises, computer labs, or homes. Secure WAN networking protection.', price:280, discountPercentage:15, image:'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=600&q=80', category:'accessories', inventory:12, flashSale:false, featured:true, rating:4.6, reviews:[] },
+  { id:'prod_5', name:'Portable Mini Bluetooth POS Label Printer', description:'Ideal for MTN MoMo, GhanaPay, and local supermarket receipt generation.', price:320, discountPercentage:8, image:'https://images.unsplash.com/photo-1616077168079-7e09a677fb2c?w=600&q=80', category:'accessories', inventory:8, flashSale:true, featured:false, rating:4.4, reviews:[] },
+  { id:'prod_6', name:'A4 Printing & Copying Paper (Rim)', description:'High whiteness, smooth texture. Recommended for typing, photocopying, and letterheads.', price:65, discountPercentage:0, image:'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=600&q=80', category:'accessories', inventory:120, flashSale:false, featured:false, rating:4.7, reviews:[] }
+];
+
+const SEED_SERVICES = [
+  { id:'srv_1', category:'multimedia', name:'Typing & Document Editing', description:'Professional page editing, Microsoft Word layout formatting, and resume typography updates.', price:15, active:true, discountPercentage:10 },
+  { id:'srv_2', category:'multimedia', name:'Color Printing & Photocopying', description:'Duplex laser printing for booklets, school flyers, and office letters.', price:2, active:true, discountPercentage:0 },
+  { id:'srv_3', category:'multimedia', name:'WASSCE & BECE Results Checking', description:'Instant e-voucher pins and online results printouts with guidance counselor reviews.', price:5, active:true, discountPercentage:0 },
+  { id:'srv_4', category:'multimedia', name:'Professional Resume & CV Consultation', description:'Modern resumes tailored for Ghana Civil Service, NGO roles, and corporate recruiters.', price:50, active:true, discountPercentage:20 },
+  { id:'srv_5', category:'multimedia', name:'Creative Graphic Design & Letterhead', description:'Custom flyer graphics, brand logos, letterhead design, and marketing pamphlets.', price:80, active:true, discountPercentage:15 },
+  { id:'srv_6', category:'online', name:'Ghana Passport & Visa Application', description:'Step-by-step biometric form editing, photo resize, voucher receipt uploads, and slot bookings.', price:120, active:true, discountPercentage:0 },
+  { id:'srv_7', category:'online', name:'University & College Applications', description:'Complete portal registration for UDS, Legon, KNUST, and local Wa technical colleges.', price:70, active:true, discountPercentage:10 },
+  { id:'srv_8', category:'online', name:'Instant Digital Passport Pictures', description:'Soft copy cropping, digital background replace, and prompt photo printing.', price:20, active:true, discountPercentage:0 },
+  { id:'srv_9', category:'mobile_banking', name:'MTN MoMo, GhanaPay & T-Cash Services', description:'Withdrawals, cash-ins, bill processing, secure transactions, and enterprise payouts.', price:0, active:true, discountPercentage:0 },
+  { id:'srv_10', category:'mobile_banking', name:'NHIS Card Renewal & Registration', description:'National Health Insurance renewals processing and state card registration online.', price:30, active:true, discountPercentage:0 },
+  { id:'srv_11', category:'mobile_banking', name:'Ghana Card-linked SIM Registration', description:'Secure biometrics linkage, customer records updating, and airtime/data sales setup.', price:10, active:true, discountPercentage:0 },
+  { id:'srv_12', category:'technology', name:'Web & Mobile Application Development', description:'Fully custom responsive websites, client backends, and app deployment on cloud.', price:1500, active:true, discountPercentage:15 },
+  { id:'srv_13', category:'technology', name:'Enterprise Networking & Server Setup', description:'Commercial LAN/WAN configuration, switch setups, fiber cabling, and computer lab deployments.', price:600, active:true, discountPercentage:0 },
+  { id:'srv_14', category:'technology', name:'CCTV Dome/Bullet Installation', description:'Professional wiring, channel configurations, and remote smartphone sync.', price:400, active:true, discountPercentage:10 },
+  { id:'srv_15', category:'technology', name:'Computer Hardware Repairs & Maintenance', description:'Diagnostics, OS installs, screen replacements, motherboard repairs, and custom assemblies.', price:120, active:true, discountPercentage:5 },
+  { id:'srv_16', category:'technology', name:'ICT Training & Professional Consultancy', description:'Hands-on training, data science tutorials, code bootcamps, and office productivity.', price:300, active:true, discountPercentage:20 }
+];
+
+const SEED_JOBS = [
+  { id:'job_1', title:'Senior IT Training Instructor', department:'Technology Services & Education', description:'We are looking for an energetic instructor to provide practical training in web technologies, Microsoft Office, and computer repairs.', requirements:['Minimum Diploma in ICT or Computer Science','Familiarity with hardware diagnostics','Strong teaching and communication skills','Knowledge of HTML, CSS frontend concepts'], salary:'GH¢ 1,800 - 2,800 / Month', status:'open', deadline:'2026-08-30', createdDate:'2026-06-15' },
+  { id:'job_2', title:'Mobile Banking Specialist & Customer Associate', department:'Finance & Mobile Banking', description:'Direct cash-in/out, MTN MoMo, GhanaPay agent setups, NHIS renewals, and customer support.', requirements:['WASSCE Certificate or higher degree','Exceptional numeracy and recording skills','Experience with Wa communities, fluency in English and Dagaare','Highest level of financial record integrity'], salary:'GH¢ 1,200 - 1,800 / Month', status:'open', deadline:'2026-07-25', createdDate:'2026-06-19' }
+];
+
+const SEED_APPLICATIONS = [
+  { id:'app_1', vacancyId:'job_1', vacancyTitle:'Senior IT Training Instructor', applicantName:'Stephen Dong-Yiri', applicantEmail:'stephen@gmail.com', applicantPhone:'+233 203847123', cvName:'Stephen_Dong_Yiri_CV.pdf', coverLetter:'I would love to teach modern computing systems at Wa. I have 2 years of teaching frontend applications in the Upper West Region.', status:'under_review', submissionDate:'2026-06-20', notes:'Very promising candidate' }
+];
+
+const SEED_ORDERS = [
+  { id:'ord_1001', customerId:'cust_1', customerName:'Alidu Ibrahim', email:'alidu@gmail.com', phone:'+233 245198273', address:'Wa East District, Wa, Ghana', items:[{productId:'prod_1',productName:'Smart CCTV Camera Bundle',price:450,quantity:1},{productId:'prod_3',productName:'WAEC Results Checker Card',price:35,quantity:2}], subtotal:520, discountAmount:45, total:475, status:'delivered', paymentMethod:'momo_mtn', paymentStatus:'completed', paymentTxRef:'TX_MTN_1294812398', date:'2026-06-10', orderHistory:[{status:'pending',timestamp:'2026-06-10T10:00:00',note:'Order submitted. Payment verified via MTN Mobile Money.'},{status:'processing',timestamp:'2026-06-10T11:30:00',note:'Staff assigned for biometric matching & items packing.'},{status:'shipped',timestamp:'2026-06-11T09:00:00',note:'Dispatched with central delivery team.'},{status:'delivered',timestamp:'2026-06-11T14:45:00',note:'Customer successfully collected item.'}] }
+];
+
+const TESTIMONIALS = [
+  { id:1, author:'Alidu Fuseini', role:'WAEC Candidate / Wa Teacher', comment:'Bonsinvii was a lifesaver. My entire class purchased their WASSCE results e-vouchers here at Jonga Junction, and printed their reports instantly without a single code failure.', stars:5, serviceTag:'WASSCE Results Checker', date:'June 2026' },
+  { id:2, author:'Mariam Mahama', role:'Jonga Junction Salon Owner', comment:'Highly dynamic CCTV camera layout work. The Bonsinvii tech agents did complete coaxial wiring for my salon and now I can monitor customers securely via my smartphone app!', stars:5, serviceTag:'Dome CCTV System Installation', date:'May 2026' },
+  { id:3, author:'Abubakari Ali', role:'Wa Polytechnic Student', comment:'Outstanding university registration assistant. The team drafted my entire registration curriculum, edited my CV, and uploaded documents perfectly. Real innovation!', stars:5, serviceTag:'Online Admissions Portal', date:'June 2026' },
+  { id:4, author:'Cynthia Bawa', role:'Freelance Designer', comment:'I got my Ghanaian Biometric Passport registration support handled here. Truly exceptional customer service regarding compliance, file sizing, photo editing, and scheduled submissions.', stars:5, serviceTag:'Ghana Passport Application', date:'April 2026' },
+  { id:5, author:'Kwesi Mensah', role:'Logistics Contractor', comment:'Their dual-wallet MoMo dynamic registers are pristine. Whenever I stop by Jonga Junction, transactions go through securely under 30 seconds.', stars:5, serviceTag:'MTN Mobile Money & GhanaPay', date:'June 2026' }
+];
+
+const TEAM = [
+  { id:'ali', name:'Stephen Ali Bonsinvii', role:'CEO & Chief Network Architect', bio:'Founded Bonsinvii Ali Enterprise at Jonga Junction, Wa. Directs core municipal systems architecture, optical fiber expansion, and high-frequency microwave bridge layouts with 8+ years of dedicated regional support.', email:'s.ali@bonsinvii.com', experience:'8+ Years', focus:'Enterprise Infrastructure & Telecom Security' },
+  { id:'stephen', name:'Stephen Naa Seidu', role:'Operations Director & Technical Consultant', bio:'Manages multi-lane customer experience corridors, online university enrollment pipelines, and academic admissions registries.', email:'s.seidu@bonsinvii.com', experience:'6 Years', focus:'Operations, Editorial & Registrar Integrity' },
+  { id:'fatima', name:'Fatima Mahama', role:'Lead Wireless Systems & CCTV Field Engineer', bio:'Supervises active field engineering teams conducting on-site digital signal analyses, dome camera calibrations, and long-range radio dish alignments across Wa limits.', email:'f.mahama@bonsinvii.com', experience:'4 Years', focus:'Hardware Deployments & RF Wave Alignment' },
+  { id:'adams', name:'Adams Alidu', role:'Finance Coordinator & Financial Registrar', bio:'Coordinates dynamic MoMo double-wallets, Telecel Cash transactions, and biometric NHIS status updates. Maintains immaculate digital bookkeeping ledger registers.', email:'a.alidu@bonsinvii.com', experience:'5 Years', focus:'Transactional Ledger Security & Biometrics' }
+];
+
+const FAQ_DATA = [
+  { id:1, q:'What are your official opening hours at Wa Jonga Junction?', a:'We are open Monday to Saturday from 7:30 AM to 8:30 PM. On Sundays, our physical counter is closed, but you can submit online inquiries, book service appointments, or browse products 24/7.' },
+  { id:2, q:'What payment methods are supported at the counter and online?', a:'We accept physical cash payments alongside major mobile wallets including MTN Mobile Money (MoMo), Telecel Cash, and GhanaPay. Every transaction is logged instantly to our secure ledger registers under high-integrity double-entry standards.' },
+  { id:3, q:'How do I contact you or schedule a Dome CCTV field installation?', a:'You can drop by our Jonga Junction central hub, submit a detailed request through the Contact form on this platform, or email our CEO directly at s.ali@bonsinvii.com. We usually deploy survey professionals to your location within 24 hours.' },
+  { id:4, q:'How reliable are the WASSCE Results Checker e-vouchers?', a:'Our electronic vouchers are fully authenticated and sourced directly from WAEC. Codes are printed in high-contrast typography immediately. Our system logs a 100% success rate with zero code validation errors.' },
+  { id:5, q:'Do you offer physical document typing, CV drafting, and passport uploads?', a:'Absolutely. Our expert editors construct professional, beautifully aligned resumes, cover letters, and academic registration layouts. We also guide applicants step-by-step through the Ghanaian Biometric Passport registration and upload systems.' }
+];
+
+// ============================================================
+// NOTIFICATIONS
+// ============================================================
+let _notifyFn = null;
+function triggerNotif(type, title, msg, recipient) {
+  if (_notifyFn) _notifyFn(type, title, msg, recipient);
+}
+
+function NotificationSystem() {
+  const [toasts, setToasts] = useState([]);
+  useEffect(() => {
+    _notifyFn = (type, title, msg, recipient) => {
+      const id = 'toast_' + Date.now() + Math.random();
+      setToasts(p => [{ id, type, title, msg, recipient, time: new Date().toLocaleTimeString() }, ...p].slice(0, 4));
+      setTimeout(() => setToasts(p => p.filter(t => t.id !== id)), 6500);
+    };
+  }, []);
+  const colors = { email:'border-l-blue-500', sms:'border-l-purple-500', whatsapp:'border-l-green-500', push:'border-l-yellow-500' };
+  const icons = { email:'📧', sms:'📱', whatsapp:'💬', push:'🔔' };
+  return h('div', { className:'fixed top-20 right-3 z-50 max-w-xs w-full space-y-2 pointer-events-none px-2 sm:px-0' },
+    toasts.map(t => h('div', { key:t.id, className:`pointer-events-auto bg-white border border-gray-200 border-l-4 ${colors[t.type]} shadow-xl rounded-xl p-3 flex gap-2.5 slide-right` },
+      h('div', { className:'text-lg shrink-0 mt-0.5' }, icons[t.type]),
+      h('div', { className:'flex-1 min-w-0' },
+        h('div', { className:'flex justify-between' },
+          h('span', { className:'text-[10px] font-black uppercase text-gray-500' }, t.type + ' simulated'),
+          h('span', { className:'text-[9px] text-gray-400 font-mono' }, t.time)
+        ),
+        h('p', { className:'font-bold text-xs text-gray-900 mt-0.5' }, t.title),
+        h('p', { className:'text-[10px] text-gray-600 mt-0.5 line-clamp-2' }, t.msg)
+      ),
+      h('button', { onClick:() => setToasts(p => p.filter(x => x.id !== t.id)), className:'text-gray-300 hover:text-gray-600 text-lg shrink-0 cursor-pointer self-start leading-none' }, '×')
+    ))
+  );
+}
+
+// ============================================================
+// AI CHAT BOT
+// ============================================================
+const QUICK_PROMPTS = ['How much does a CV cost?', 'Do you install CCTV cameras?', 'What are your opening hours?', 'How do I check WASSCE results?', 'Do you offer MoMo services?'];
+
+function AIChatBot({ services }) {
+  const [open, setOpen] = useState(false);
+  const [msgs, setMsgs] = useState([{ role:'assistant', content:'Hello! I am your **Bonsinvii AI Assistant**. How can I assist you with our printing, mobile banking, CCTV installation, or IT training services today? 😊' }]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const endRef = useRef(null);
+  useEffect(() => { if (endRef.current) endRef.current.scrollIntoView({ behavior:'smooth' }); }, [msgs, open]);
+
+  const send = async (text) => {
+    if (!text.trim() || loading) return;
+    const userMsg = { role:'user', content:text };
+    setMsgs(p => [...p, userMsg]);
+    setInput('');
+    setLoading(true);
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({
+          model:'claude-sonnet-4-6',
+          max_tokens:1000,
+          system:`You are BONSINVII AI Assistant for BONSINVII ALI ENTERPRISE located at Jonga Junction, Wa, Upper West Region, Ghana. Slogan: "Innovation & Creativity". Services: Multimedia (typing, printing, results checking, CV, graphic design), Online Portals (Ghana passport, university admissions, passport photos), Mobile Banking (MTN MoMo, GhanaPay, NHIS renewal, SIM registration), Technology (CCTV installation, networking, web development, hardware repair, ICT training). Contact: +233 557832364. Email: bonsinviialienterprise@gmail.com. Hours: Mon-Sat 7:30AM-8:30PM. Be helpful, concise, and friendly. Current services pricing: Typing GH¢15, Printing GH¢2/page, Results checker GH¢5, CV GH¢50, Graphic design GH¢80, Passport assistance GH¢120, University applications GH¢70, NHIS renewal GH¢30, SIM registration GH¢10, Web development from GH¢1500, CCTV installation from GH¢400, Networking from GH¢600, Hardware repair GH¢120, ICT training GH¢300.`,
+          messages:[...msgs, userMsg].slice(-10).map(m => ({ role:m.role, content:m.content }))
+        })
+      });
+      const data = await res.json();
+      const reply = data.content?.[0]?.text || 'I am ready to help! Reach us at +233 557832364.';
+      setMsgs(p => [...p, { role:'assistant', content:reply }]);
+    } catch(e) {
+      setMsgs(p => [...p, { role:'assistant', content:'Connection issue. Please call us directly at **+233 557832364** at Wa Jonga Junction.' }]);
+    }
+    setLoading(false);
+  };
+
+  const fmt = (text) => {
+    const parts = text.split(/(\*\*.*?\*\*)/g);
+    return parts.map((part, i) => part.startsWith('**') && part.endsWith('**')
+      ? h('strong', { key:i, className:'font-extrabold text-blue-900' }, part.slice(2,-2))
+      : part
+    );
+  };
+
+  return h(Fragment, null,
+    h('button', { onClick:() => setOpen(!open), className:'fixed bottom-5 right-5 z-50 bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white p-4 rounded-full shadow-2xl transition-all flex items-center gap-2 cursor-pointer group' },
+      h('span', { className:'text-xl' }, '✨'),
+      h('span', { className:'max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 font-medium text-sm whitespace-nowrap' }, 'Ask Bonsinvii AI')
+    ),
+    open && h('div', { className:'fixed bottom-24 right-5 z-50 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] h-[500px] bg-white rounded-2xl border border-gray-100 shadow-2xl flex flex-col overflow-hidden slide-right' },
+      h('div', { className:'bg-[#0B1F5B] text-white p-4 flex items-center justify-between' },
+        h('div', { className:'flex items-center gap-2' },
+          h('div', { className:'bg-[#3FAE2A] p-2 rounded-lg text-sm' }, '✨'),
+          h('div', null,
+            h('h4', { className:'font-bold text-sm' }, 'BONSINVII AI Assistant'),
+            h('div', { className:'flex items-center gap-1.5' },
+              h('span', { className:'w-2 h-2 rounded-full bg-[#3FAE2A] ping' }),
+              h('span', { className:'text-[10px] text-gray-300' }, 'Online • Innovation & Creativity')
+            )
+          )
+        ),
+        h('button', { onClick:()=>setOpen(false), className:'text-gray-300 hover:text-white cursor-pointer text-lg' }, '×')
+      ),
+      h('div', { className:'flex-1 overflow-y-auto p-3 space-y-3 bg-gray-50 text-sm' },
+        msgs.map((m,i) => h('div', { key:i, className:`flex items-start gap-2 ${m.role==='user'?'justify-end':''}` },
+          m.role==='assistant' && h('div', { className:'bg-blue-100 text-blue-900 p-1.5 rounded-full mt-1 shrink-0 text-xs' }, '✨'),
+          h('div', { className:`p-3 rounded-2xl max-w-[82%] leading-relaxed shadow-sm ${m.role==='user'?'bg-[#0B1F5B] text-white rounded-br-none':'bg-white text-gray-800 rounded-bl-none border border-gray-100'}` },
+            m.role==='assistant' ? h('div', { className:'whitespace-pre-line text-xs' }, fmt(m.content)) : h('div', { className:'text-xs' }, m.content)
+          ),
+          m.role==='user' && h('div', { className:'bg-[#3FAE2A] text-white p-1.5 rounded-full mt-1 shrink-0 text-xs' }, '👤')
+        )),
+        loading && h('div', { className:'flex items-start gap-2' },
+          h('div', { className:'bg-blue-100 p-1.5 rounded-full text-xs' }, '✨'),
+          h('div', { className:'bg-white text-gray-400 p-3 rounded-2xl text-xs border border-gray-100 italic' }, 'Evaluating...')
+        ),
+        h('div', { ref:endRef })
+      ),
+      h('div', { className:'p-2 bg-white border-t border-gray-100 overflow-x-auto whitespace-nowrap flex gap-1.5 scrollbar-none' },
+        QUICK_PROMPTS.map((p,i) => h('button', { key:i, onClick:()=>send(p), className:'inline-block bg-blue-50 hover:bg-blue-100 text-[#0B1F5B] text-[10px] font-medium px-2.5 py-1.5 rounded-full border border-blue-100 cursor-pointer flex-shrink-0' }, p))
+      ),
+      h('form', { onSubmit:(e)=>{e.preventDefault();send(input);}, className:'p-2.5 border-t border-gray-100 bg-white flex gap-2' },
+        h('input', { type:'text', value:input, onChange:(e)=>setInput(e.target.value), placeholder:'Ask for quote, results checker...', className:'flex-1 border border-gray-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-800' }),
+        h('button', { type:'submit', disabled:!input.trim()||loading, className:'bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white p-2.5 rounded-xl cursor-pointer disabled:opacity-40 text-sm' }, '➤')
+      )
+    )
+  );
+}
+
+// ============================================================
+// TESTIMONIAL CAROUSEL
+// ============================================================
+function TestimonialCarousel() {
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setIdx(p => (p+1) % TESTIMONIALS.length), 6000);
+    return () => clearInterval(t);
+  }, []);
+  const cur = TESTIMONIALS[idx];
+  return h('section', { className:'space-y-6' },
+    h('div', { className:'flex justify-between items-center' },
+      h('div', null,
+        h('span', { className:'text-xs font-black text-[#3FAE2A] uppercase tracking-widest block' }, 'Verified Client Feedback'),
+        h('h3', { className:'font-extrabold text-2xl text-[#0B1F5B] tracking-tight' }, 'Wa Jonga Junction Reviews')
+      ),
+      h('div', { className:'flex gap-2' },
+        h('button', { onClick:()=>setIdx(p=>(p-1+TESTIMONIALS.length)%TESTIMONIALS.length), className:'p-2 rounded-xl border border-gray-200 bg-white hover:bg-[#0B1F5B] hover:text-white cursor-pointer' }, '←'),
+        h('button', { onClick:()=>setIdx(p=>(p+1)%TESTIMONIALS.length), className:'p-2 rounded-xl border border-gray-200 bg-white hover:bg-[#0B1F5B] hover:text-white cursor-pointer' }, '→')
+      )
+    ),
+    h('div', { className:'bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm fade-in', key:cur.id },
+      h('div', { className:'flex items-start gap-4' },
+        h('div', { className:'h-12 w-12 rounded-2xl bg-gradient-to-br from-[#0B1F5B] to-blue-700 flex items-center justify-center text-white font-black text-sm shrink-0' }, cur.author.split(' ').map(n=>n[0]).join('').slice(0,2)),
+        h('div', { className:'flex-1' },
+          h('div', { className:'flex items-center gap-2 flex-wrap' },
+            h('span', { className:'font-extrabold text-gray-900' }, cur.author),
+            h('span', { className:'text-xs bg-green-50 text-[#3FAE2A] px-2 py-0.5 rounded-full font-bold border border-green-100' }, cur.serviceTag),
+            h('span', { className:'text-[10px] text-gray-400 font-mono' }, cur.date)
+          ),
+          h('p', { className:'text-sm text-gray-500 font-sans' }, cur.role),
+          h('div', { className:'flex gap-0.5 mt-1' }, Array(5).fill(0).map((_,i)=>h('span',{key:i,className:'text-yellow-400 text-sm'},'★'))),
+          h('p', { className:'text-sm text-gray-700 mt-3 leading-relaxed font-sans italic' }, `"${cur.comment}"`)
+        )
+      )
+    ),
+    h('div', { className:'flex gap-2 justify-center' },
+      TESTIMONIALS.map((_,i) => h('button', { key:i, onClick:()=>setIdx(i), className:`h-2 rounded-full transition-all cursor-pointer ${i===idx?'bg-[#0B1F5B] w-6':'bg-gray-300 w-2'}` }))
+    )
+  );
+}
+
+// ============================================================
+// SHOP PORTAL
+// ============================================================
+function ShopPortal({ products }) {
+  const [cat, setCat] = useState('all');
+  const [q, setQ] = useState('');
+  const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [checkout, setCheckout] = useState(false);
+  const [orderDone, setOrderDone] = useState(null);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('+233 ');
+  const [payment, setPayment] = useState('momo_mtn');
+
+  const cats = [{ id:'all', name:'All Products' },{ id:'electrical', name:'Electrical' },{ id:'accessories', name:'Accessories' },{ id:'vouchers', name:'E-Vouchers' }];
+  const filtered = products.filter(p => (cat==='all'||p.category===cat) && (p.name.toLowerCase().includes(q.toLowerCase())||p.description.toLowerCase().includes(q.toLowerCase())));
+  const addToCart = (p) => { setCart(prev => { const ex=prev.find(i=>i.product.id===p.id); if(ex) return prev.map(i=>i.product.id===p.id?{...i,quantity:i.quantity+1}:i); return [...prev,{product:p,quantity:1}]; }); setCartOpen(true); triggerNotif('push','Cart updated',p.name+' added!','session'); };
+  const sub = () => cart.reduce((s,i) => s + i.product.price*(1-i.product.discountPercentage/100)*i.quantity, 0);
+  const placeOrder = (e) => {
+    e.preventDefault();
+    const orderId = 'ORD_' + Date.now();
+    setOrderDone({ id:orderId, name, phone, total:sub().toFixed(2), payment, items:cart.length });
+    setCart([]); setCheckout(false); setCartOpen(false);
+    triggerNotif('sms','Order Confirmed!',`Order ${orderId} placed. Total: GH¢ ${sub().toFixed(2)}. MTN MoMo verification sent.`,phone);
+  };
+
+  return h('div', { className:'space-y-8 fade-in' },
+    h('div', { className:'bg-white rounded-3xl border border-gray-100 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4' },
+      h('div', null,
+        h('h2', { className:'text-2xl font-extrabold text-[#0B1F5B]' }, 'Retail & Distribution Warehouse'),
+        h('p', { className:'text-xs text-gray-400 mt-1' }, 'Source genuine CCTV units, accessories, networking hardware, and e-vouchers.')
+      ),
+      h('button', { onClick:()=>setCartOpen(true), className:'relative bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 cursor-pointer' },
+        '🛒 Cart',
+        cart.length > 0 && h('span', { className:'absolute -top-2 -right-2 bg-red-500 text-white h-5 w-5 rounded-full text-[10px] flex items-center justify-center font-black' }, cart.reduce((s,i)=>s+i.quantity,0))
+      )
+    ),
+    orderDone && h('div', { className:'bg-emerald-50 border border-emerald-200 p-5 rounded-2xl text-center' },
+      h('div', { className:'text-4xl mb-2' }, '✅'),
+      h('h3', { className:'font-extrabold text-emerald-900' }, 'Order Confirmed!'),
+      h('p', { className:'text-sm text-emerald-700' }, `Order #${orderDone.id} • Total: GH¢ ${orderDone.total} • ${orderDone.items} items`),
+      h('button', { onClick:()=>setOrderDone(null), className:'mt-3 bg-[#0B1F5B] text-white px-4 py-2 rounded-xl text-xs font-bold cursor-pointer' }, 'Continue Shopping')
+    ),
+    h('div', { className:'flex flex-wrap gap-2' },
+      cats.map(c => h('button', { key:c.id, onClick:()=>setCat(c.id), className:`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${cat===c.id?'bg-[#0B1F5B] text-white':'bg-white border border-gray-200 text-gray-600 hover:border-[#0B1F5B]'}` }, c.name))
+    ),
+    h('input', { type:'text', value:q, onChange:e=>setQ(e.target.value), placeholder:'Search products...', className:'w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-800' }),
+    h('div', { className:'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5' },
+      filtered.map(p => {
+        const fp = p.price*(1-p.discountPercentage/100);
+        return h('div', { key:p.id, className:'bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all' },
+          h('div', { className:'relative h-44' },
+            h('img', { src:p.image, alt:p.name, className:'w-full h-full object-cover', referrerPolicy:'no-referrer' }),
+            p.flashSale && h('span', { className:'absolute top-3 left-3 bg-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full' }, '⚡ FLASH SALE'),
+            p.featured && h('span', { className:'absolute top-3 right-3 bg-[#3FAE2A] text-white text-[10px] font-black px-2 py-0.5 rounded-full' }, '⭐ Featured')
+          ),
+          h('div', { className:'p-4 space-y-2' },
+            h('span', { className:'text-[9px] font-black uppercase text-[#3FAE2A] bg-green-50 px-2 py-0.5 rounded-full' }, p.category),
+            h('h4', { className:'font-extrabold text-gray-900 text-sm line-clamp-2' }, p.name),
+            h('p', { className:'text-[11px] text-gray-400 line-clamp-2' }, p.description),
+            h('div', { className:'flex items-center justify-between pt-2' },
+              h('div', null,
+                p.discountPercentage > 0 && h('span', { className:'text-[10px] text-gray-400 line-through block' }, `GH¢ ${p.price}`),
+                h('span', { className:'font-black text-[#0B1F5B] text-base' }, `GH¢ ${fp.toFixed(2)}`)
+              ),
+              h('button', { onClick:()=>addToCart(p), className:'bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer' }, 'Add to Cart')
+            )
+          )
+        );
+      })
+    ),
+    cartOpen && h('div', { className:'fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-4' },
+      h('div', { className:'bg-white rounded-3xl w-full max-w-md max-h-[85vh] overflow-y-auto shadow-2xl fade-in' },
+        h('div', { className:'p-5 border-b border-gray-100 flex items-center justify-between' },
+          h('h3', { className:'font-bold text-[#0B1F5B] text-lg' }, '🛒 Shopping Cart'),
+          h('button', { onClick:()=>setCartOpen(false), className:'text-gray-400 hover:text-gray-700 text-2xl cursor-pointer' }, '×')
+        ),
+        cart.length === 0
+          ? h('div', { className:'p-8 text-center text-gray-400' }, h('p', null, 'Cart is empty'))
+          : h('div', { className:'p-5 space-y-3' },
+              cart.map(i => {
+                const fp = i.product.price*(1-i.product.discountPercentage/100);
+                return h('div', { key:i.product.id, className:'flex items-center gap-3 border border-gray-100 rounded-xl p-3' },
+                  h('img', { src:i.product.image, alt:i.product.name, className:'h-12 w-12 rounded-lg object-cover', referrerPolicy:'no-referrer' }),
+                  h('div', { className:'flex-1 min-w-0' },
+                    h('p', { className:'font-bold text-xs text-gray-900 truncate' }, i.product.name),
+                    h('p', { className:'text-xs text-[#0B1F5B] font-extrabold' }, `GH¢ ${fp.toFixed(2)} x ${i.quantity}`)
+                  ),
+                  h('div', { className:'flex items-center gap-1' },
+                    h('button', { onClick:()=>setCart(p=>p.map(x=>x.product.id===i.product.id?{...x,quantity:x.quantity-1}:x).filter(x=>x.quantity>0)), className:'h-6 w-6 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center text-sm cursor-pointer' }, '−'),
+                    h('span', { className:'w-5 text-center text-xs font-bold' }, i.quantity),
+                    h('button', { onClick:()=>setCart(p=>p.map(x=>x.product.id===i.product.id?{...x,quantity:x.quantity+1}:x)), className:'h-6 w-6 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center text-sm cursor-pointer' }, '+')
+                  )
+                );
+              }),
+              h('div', { className:'border-t border-gray-100 pt-3 flex justify-between items-center' },
+                h('span', { className:'font-extrabold text-gray-900' }, 'Total:'),
+                h('span', { className:'font-black text-[#0B1F5B] text-lg' }, `GH¢ ${sub().toFixed(2)}`)
+              ),
+              checkout
+                ? h('form', { onSubmit:placeOrder, className:'space-y-3 mt-3' },
+                    h('input', { type:'text', required:true, value:name, onChange:e=>setName(e.target.value), placeholder:'Full Name *', className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-xs' }),
+                    h('input', { type:'text', required:true, value:phone, onChange:e=>setPhone(e.target.value), placeholder:'+233 ...', className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-xs font-mono' }),
+                    h('select', { value:payment, onChange:e=>setPayment(e.target.value), className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-xs' },
+                      h('option', { value:'momo_mtn' }, 'MTN Mobile Money'),
+                      h('option', { value:'momo_telecel' }, 'Telecel Cash'),
+                      h('option', { value:'ghanapayz' }, 'GhanaPay')
+                    ),
+                    h('button', { type:'submit', className:'w-full bg-[#3FAE2A] hover:bg-[#0B1F5B] text-white font-extrabold py-3 rounded-xl cursor-pointer text-xs' }, 'Confirm Order & Pay via MoMo ✓')
+                  )
+                : h('button', { onClick:()=>setCheckout(true), className:'w-full bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white font-extrabold py-3 rounded-xl cursor-pointer text-xs mt-2' }, 'Proceed to Checkout →')
+            )
+      )
+    )
+  );
+}
+
+// ============================================================
+// JOB PORTAL
+// ============================================================
+function JobPortal({ jobs }) {
+  const [selected, setSelected] = useState(null);
+  const [tab, setTab] = useState('listings');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('+233 ');
+  const [letter, setLetter] = useState('');
+  const [cvName, setCvName] = useState('');
+  const [done, setDone] = useState(false);
+
+  const submit = (e) => {
+    e.preventDefault();
+    setDone(true);
+    triggerNotif('email', 'Application Submitted - ' + selected.title, `Hello ${name}, your application for ${selected.title} has been received.`, email);
+    triggerNotif('sms', 'Bonsinvii Recruitment', `Hi ${name}, your application for ${selected.title} is received. Track it online using your email.`, phone);
+  };
+
+  return h('div', { className:'space-y-8 fade-in' },
+    h('div', { className:'text-center max-w-2xl mx-auto space-y-3' },
+      h('h2', { className:'text-3xl font-extrabold text-[#0B1F5B]' }, 'BONSINVII Careers Portal'),
+      h('p', { className:'text-sm text-gray-500 font-sans' }, "Join Wa's leading hub of \"Innovation & Creativity\". We seek passionate ICT trainers, bookkeeping staff, and telecom experts."),
+      h('div', { className:'flex justify-center pt-2' },
+        h('div', { className:'bg-gray-100 rounded-xl p-1.5 flex gap-1' },
+          [['listings','Search Job Openings'],['track','Track Application']].map(([t,l]) =>
+            h('button', { key:t, onClick:()=>setTab(t), className:`px-4 py-2 rounded-lg text-xs font-bold cursor-pointer transition-all ${tab===t?'bg-white text-[#0B1F5B] shadow-sm':'text-gray-500 hover:text-gray-900'}` }, l)
+          )
+        )
+      )
+    ),
+    tab === 'listings'
+      ? h('div', { className:'grid grid-cols-1 lg:grid-cols-12 gap-8' },
+          h('div', { className:'lg:col-span-5 space-y-4' },
+            h('h3', { className:'font-extrabold text-[#0B1F5B] text-lg' }, 'Available Openings'),
+            jobs.map(j => h('div', { key:j.id, onClick:()=>{setSelected(j);setDone(false);}, className:`p-5 rounded-2xl border cursor-pointer transition-all text-left ${selected?.id===j.id?'border-[#0B1F5B] bg-[#0B1F5B]/5 shadow-md':'border-gray-100 bg-white hover:border-blue-100 hover:shadow'}` },
+              h('span', { className:`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${j.status==='open'?'bg-green-50 text-green-700':'bg-gray-100 text-gray-500'}` }, j.status==='open'?'Open & Active':'Closed'),
+              h('h4', { className:'font-bold text-base text-gray-900 mt-2' }, j.title),
+              h('p', { className:'text-xs text-gray-400 mt-1' }, j.department),
+              h('div', { className:'flex items-center gap-4 mt-3 text-[11px] text-gray-500' },
+                h('span', null, '📍 Wa Center'),
+                h('span', { className:'text-[#3FAE2A] font-semibold' }, j.salary)
+              )
+            ))
+          ),
+          selected
+            ? h('div', { className:'lg:col-span-7 bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-5 text-left' },
+                done
+                  ? h('div', { className:'text-center space-y-3 p-8' },
+                      h('div', { className:'text-5xl' }, '✅'),
+                      h('h3', { className:'font-extrabold text-emerald-900 text-lg' }, 'Application Submitted!'),
+                      h('p', { className:'text-sm text-emerald-700' }, `Thank you ${name}! We will review your application and respond within 3-5 business days.`),
+                      h('button', { onClick:()=>{setDone(false);setSelected(null);}, className:'bg-[#0B1F5B] text-white px-4 py-2 rounded-xl text-xs font-bold cursor-pointer' }, 'Back to Listings')
+                    )
+                  : h(Fragment, null,
+                      h('div', null,
+                        h('h3', { className:'font-extrabold text-xl text-[#0B1F5B]' }, selected.title),
+                        h('p', { className:'text-xs text-gray-400' }, `${selected.department} • Deadline: ${selected.deadline}`)
+                      ),
+                      h('p', { className:'text-sm text-gray-600 font-sans leading-relaxed' }, selected.description),
+                      h('div', null,
+                        h('h4', { className:'font-bold text-xs text-gray-700 uppercase tracking-wider mb-2' }, 'Requirements'),
+                        h('ul', { className:'space-y-1.5' },
+                          selected.requirements.map((r,i) => h('li', { key:i, className:'flex gap-2 text-xs text-gray-600 font-sans' },
+                            h('span', { className:'text-[#3FAE2A] font-bold mt-0.5' }, '✓'),
+                            r
+                          ))
+                        )
+                      ),
+                      h('div', { className:'bg-green-50 border border-green-100 p-3 rounded-xl text-xs' },
+                        h('span', { className:'font-bold text-emerald-800' }, '💰 Salary: '),
+                        h('span', { className:'text-emerald-700' }, selected.salary)
+                      ),
+                      h('form', { onSubmit:submit, className:'space-y-3' },
+                        h('h4', { className:'font-bold text-sm text-[#0B1F5B]' }, 'Apply Now'),
+                        h('div', { className:'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+                          h('input', { type:'text', required:true, value:name, onChange:e=>setName(e.target.value), placeholder:'Full Name *', className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-xs' }),
+                          h('input', { type:'email', required:true, value:email, onChange:e=>setEmail(e.target.value), placeholder:'Email Address *', className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-xs' }),
+                          h('input', { type:'text', required:true, value:phone, onChange:e=>setPhone(e.target.value), placeholder:'+233 ...', className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-xs font-mono' }),
+                          h('input', { type:'text', value:cvName, onChange:e=>setCvName(e.target.value), placeholder:'CV/Resume File Name', className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-xs' })
+                        ),
+                        h('textarea', { required:true, rows:4, value:letter, onChange:e=>setLetter(e.target.value), placeholder:'Write your cover letter / motivation statement here...', className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-xs' }),
+                        h('button', { type:'submit', className:'w-full bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white font-extrabold py-3 rounded-xl cursor-pointer text-xs' }, 'Submit Application →')
+                      )
+                    )
+              )
+            : h('div', { className:'lg:col-span-7 hidden lg:flex items-center justify-center text-gray-300 text-sm' }, 'Select a job to view details')
+        )
+      : h('div', { className:'max-w-lg mx-auto bg-white rounded-2xl border border-gray-100 p-6 space-y-4' },
+          h('h3', { className:'font-bold text-[#0B1F5B]' }, 'Track Your Application'),
+          h('p', { className:'text-xs text-gray-400' }, 'Enter your email address to check the status of your application.'),
+          h('input', { type:'email', placeholder:'Your email address...', className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-sm' }),
+          h('button', { className:'w-full bg-[#0B1F5B] text-white font-bold py-3 rounded-xl cursor-pointer text-xs' }, 'Track Application Status')
+        )
+  );
+}
+
+// ============================================================
+// QUICK QUOTE MODAL
+// ============================================================
+function QuoteModal({ open, onClose, services }) {
+  const [srvId, setSrvId] = useState(services[0]?.id || '');
+  const [qty, setQty] = useState(1);
+  const [urgent, setUrgent] = useState(false);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [step, setStep] = useState(1);
+  const [submitted, setSubmitted] = useState(false);
+  const srv = services.find(s => s.id === srvId) || services[0];
+  if (!open) return null;
+
+  let sub = (srv?.price || 0) * qty;
+  if (urgent) sub *= 1.15;
+  const disc = srv ? (sub * srv.discountPercentage / 100) : 0;
+  const tax = (sub - disc) * 0.015;
+  const total = sub - disc + tax;
+
+  const submit = (e) => {
+    e.preventDefault();
+    const ref = 'BONS-QT-' + (1000 + Math.floor(Math.random()*9000));
+    setSubmitted(true);
+    triggerNotif('push', 'Quote Generated', `Reference: ${ref}. Total: GH¢ ${total.toFixed(2)} for ${srv?.name}`, phone);
+  };
+
+  return h('div', { className:'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm overflow-y-auto' },
+    h('div', { className:'bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden fade-in' },
+      h('div', { className:'bg-gradient-to-r from-[#0B1F5B] to-blue-900 p-5 text-white flex justify-between items-center' },
+        h('div', { className:'flex items-center gap-3' },
+          h('div', { className:'h-9 w-9 bg-white/10 rounded-xl flex items-center justify-center text-lg' }, '🧮'),
+          h('div', null,
+            h('span', { className:'text-[10px] font-black tracking-widest text-[#FFD700] uppercase' }, 'Bonsinvii Ali Enterprise'),
+            h('h3', { className:'font-black text-base' }, 'Instant Price Estimator')
+          )
+        ),
+        h('button', { onClick:onClose, className:'p-1.5 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer' }, '✕')
+      ),
+      submitted
+        ? h('div', { className:'p-8 text-center space-y-3' },
+            h('div', { className:'text-5xl' }, '✅'),
+            h('h3', { className:'font-extrabold text-emerald-900' }, 'Quote Generated!'),
+            h('p', { className:'text-sm text-gray-500' }, `Total estimate: GH¢ ${total.toFixed(2)} for ${srv?.name}`),
+            h('p', { className:'text-xs text-gray-400' }, 'Our team will contact you within 1 business day to confirm details.'),
+            h('button', { onClick:()=>{setSubmitted(false);setStep(1);onClose();}, className:'bg-[#0B1F5B] text-white px-5 py-2.5 rounded-xl font-bold text-xs cursor-pointer' }, 'Done')
+          )
+        : h('div', { className:'p-5 space-y-4' },
+            h('div', { className:'flex bg-gray-100 rounded-xl p-1 text-xs' },
+              h('button', { onClick:()=>setStep(1), className:`flex-1 py-2 rounded-lg font-bold transition-all cursor-pointer ${step===1?'bg-white text-[#0B1F5B] shadow-sm':'text-gray-400'}` }, '1. Configure Service'),
+              h('button', { onClick:()=>setStep(2), className:`flex-1 py-2 rounded-lg font-bold transition-all cursor-pointer ${step===2?'bg-white text-[#0B1F5B] shadow-sm':'text-gray-400'}` }, '2. Submit Request')
+            ),
+            step === 1
+              ? h('div', { className:'space-y-4' },
+                  h('div', null,
+                    h('label', { className:'text-xs font-bold text-gray-600 block mb-1' }, 'Select Service *'),
+                    h('select', { value:srvId, onChange:e=>setSrvId(e.target.value), className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-xs' },
+                      services.map(s => h('option', { key:s.id, value:s.id }, `${s.name} — GH¢ ${s.price}`))
+                    )
+                  ),
+                  h('div', null,
+                    h('label', { className:'text-xs font-bold text-gray-600 block mb-1' }, 'Quantity'),
+                    h('input', { type:'number', min:1, value:qty, onChange:e=>setQty(Math.max(1,parseInt(e.target.value)||1)), className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-xs' })
+                  ),
+                  h('label', { className:'flex items-center gap-2 text-xs font-bold text-gray-600 cursor-pointer' },
+                    h('input', { type:'checkbox', checked:urgent, onChange:e=>setUrgent(e.target.checked), className:'h-4 w-4' }),
+                    'Urgent / Expedited Response (+15% surcharge)'
+                  ),
+                  h('div', { className:'bg-gray-50 border border-gray-100 rounded-2xl p-4 space-y-2 text-xs' },
+                    h('h4', { className:'font-black text-[#0B1F5B] text-sm' }, 'Price Estimate'),
+                    h('div', { className:'flex justify-between' }, h('span', { className:'text-gray-500' }, 'Subtotal'), h('span', { className:'font-bold' }, `GH¢ ${sub.toFixed(2)}`)),
+                    disc > 0 && h('div', { className:'flex justify-between text-[#3FAE2A]' }, h('span', null, `Discount (${srv?.discountPercentage}%)`), h('span', null, `−GH¢ ${disc.toFixed(2)}`)),
+                    h('div', { className:'flex justify-between text-gray-400' }, h('span', null, 'E-Levy (1.5%)'), h('span', null, `GH¢ ${tax.toFixed(2)}`)),
+                    h('div', { className:'flex justify-between border-t border-gray-200 pt-2 font-extrabold text-[#0B1F5B]' }, h('span', null, 'Total'), h('span', null, `GH¢ ${total.toFixed(2)}`))
+                  ),
+                  h('button', { onClick:()=>setStep(2), className:'w-full bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white font-bold py-3 rounded-xl cursor-pointer text-xs' }, 'Continue to Contact Details →')
+                )
+              : h('form', { onSubmit:submit, className:'space-y-3' },
+                  h('p', { className:'text-xs text-gray-500' }, 'Please provide your contact details to complete the quote request.'),
+                  h('input', { type:'text', required:true, value:name, onChange:e=>setName(e.target.value), placeholder:'Full Name *', className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-xs' }),
+                  h('input', { type:'text', required:true, value:phone, onChange:e=>setPhone(e.target.value), placeholder:'Ghana Phone Number *', className:'w-full border border-gray-200 rounded-xl px-3 py-2 text-xs font-mono' }),
+                  h('div', { className:'bg-blue-50 rounded-xl p-3 text-xs text-[#0B1F5B] font-bold' }, `Estimated Total: GH¢ ${total.toFixed(2)} for ${srv?.name}`),
+                  h('button', { type:'submit', className:'w-full bg-[#3FAE2A] hover:bg-[#0B1F5B] text-white font-extrabold py-3 rounded-xl cursor-pointer text-xs' }, '✓ Submit Quote Request')
+                )
+          )
+    )
+  );
+}
+
+// ============================================================
+// BOOKING MODAL
+// ============================================================
+function BookingModal({ service, onClose }) {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('+233 ');
+  const [date, setDate] = useState('');
+  const [done, setDone] = useState(false);
+  if (!service) return null;
+
+  const submit = (e) => {
+    e.preventDefault();
+    setDone(true);
+    triggerNotif('sms','Appointment Scheduled!',`Dear ${name}, your reservation for "${service.name}" is recorded. We expect you at Wa Jonga Junction.`,phone);
+    setTimeout(() => onClose(), 4000);
+  };
+
+  return h('div', { className:'fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4' },
+    h('div', { className:'bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl fade-in' },
+      h('div', { className:'flex justify-between items-center mb-4' },
+        h('h3', { className:'font-bold text-[#0B1F5B] text-lg' }, 'Book Appointment'),
+        h('button', { onClick:onClose, className:'text-gray-400 hover:text-gray-700 text-2xl cursor-pointer' }, '×')
+      ),
+      h('p', { className:'text-xs text-gray-400 mb-5' }, `Booking: ${service.name}`),
+      done
+        ? h('div', { className:'text-center p-6 bg-green-50 rounded-2xl' },
+            h('div', { className:'text-4xl mb-2' }, '✅'),
+            h('h4', { className:'font-extrabold text-green-900' }, 'Reservation Created!'),
+            h('p', { className:'text-xs text-green-700' }, 'Our team at Wa Jonga Junction will await your arrival!')
+          )
+        : h('form', { onSubmit:submit, className:'space-y-3 text-xs' },
+            h('input', { type:'text', required:true, value:name, onChange:e=>setName(e.target.value), placeholder:'Your Name *', className:'w-full border border-gray-200 rounded-xl px-3 py-2' }),
+            h('input', { type:'tel', required:true, value:phone, onChange:e=>setPhone(e.target.value), placeholder:'+233 24...', className:'w-full border border-gray-200 rounded-xl px-3 py-2 font-mono' }),
+            h('input', { type:'date', required:true, value:date, onChange:e=>setDate(e.target.value), className:'w-full border border-gray-200 rounded-xl px-3 py-2' }),
+            h('button', { type:'submit', className:'w-full bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white font-extrabold py-3 rounded-xl cursor-pointer uppercase tracking-wide' }, 'Confirm Jonga Lab Appointment')
+          )
+    )
+  );
+}
+
+// ============================================================
+// ADMIN DASHBOARD
+// ============================================================
+function AdminDashboard({ user, orders, services, products, jobs, applications, logs, onLogout }) {
+  const [mod, setMod] = useState('analytics');
+  const totalRevenue = orders.reduce((s,o)=>s+o.total,0);
+
+  const navItems = [['analytics','📊','Dashboard Analytics'],['services','⚙️','Service Management'],['products','🛍️','Products Inventory'],['jobs','💼','HR Job Postings'],['applications','📄','Candidate Applications'],['settings','🔧','System Settings'],['logs','🔒','Access Security Logs']];
+
+  return h('div', { className:'grid grid-cols-1 lg:grid-cols-12 gap-6 text-left fade-in' },
+    h('div', { className:'lg:col-span-3 bg-[#0B1F5B] text-white rounded-3xl p-5 space-y-5 shadow-xl' },
+      h('div', null,
+        h('h3', { className:'font-extrabold text-base' }, 'BONSINVII Backend'),
+        h('p', { className:'text-[10px] text-emerald-400 font-mono uppercase' }, `Logged: ${user.role.replace('_',' ')}`)
+      ),
+      h('nav', { className:'space-y-1' },
+        navItems.map(([m,icon,label]) =>
+          h('button', { key:m, onClick:()=>setMod(m), className:`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm transition-all cursor-pointer ${mod===m?'bg-[#3FAE2A] font-bold':'text-slate-300 hover:bg-blue-900/60'}` }, icon, ' ', label)
+        )
+      ),
+      h('div', { className:'pt-3 border-t border-blue-900 text-xs text-slate-400 space-y-1' },
+        h('p', null, 'Operator: ', h('strong', { className:'text-white' }, user.name)),
+        h('button', { onClick:onLogout, className:'text-red-400 hover:text-red-300 mt-2 font-bold cursor-pointer' }, '🚪 Logout')
+      )
+    ),
+    h('div', { className:'lg:col-span-9 bg-white rounded-3xl border border-gray-100 p-5 md:p-7 shadow-sm' },
+      mod === 'analytics' && h('div', { className:'space-y-6' },
+        h('h3', { className:'font-extrabold text-xl text-[#0B1F5B]' }, 'Business Revenue & Analytics'),
+        h('div', { className:'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4' },
+          [['💰 Gross Revenue',`GH¢ ${totalRevenue.toFixed(2)}`,`${orders.length} transactions`,'bg-blue-50 border-blue-100'],
+           ['📦 Products',`${products.length} items`,'In active catalog','bg-green-50 border-green-100'],
+           ['🔧 Services',`${services.length} offerings`,'Across 4 categories','bg-purple-50 border-purple-100'],
+           ['💼 Open Jobs',`${jobs.filter(j=>j.status==='open').length} positions`,`${applications.length} applications`,'bg-yellow-50 border-yellow-100']].map(([title,val,sub,cls],i) =>
+            h('div', { key:i, className:`p-4 rounded-2xl border ${cls}` },
+              h('span', { className:'text-[10px] text-gray-400 uppercase font-black font-mono' }, title),
+              h('p', { className:'text-xl font-black text-gray-900 mt-1' }, val),
+              h('span', { className:'text-[10px] text-gray-500 font-bold' }, sub)
+            )
+          )
+        ),
+        h('div', null,
+          h('h4', { className:'font-extrabold text-sm text-[#0B1F5B] mb-3' }, 'Recent Orders'),
+          h('div', { className:'overflow-x-auto rounded-xl border border-gray-100' },
+            h('table', { className:'w-full text-xs text-left' },
+              h('thead', { className:'bg-[#0B1F5B] text-white' },
+                h('tr', null, ['Order ID','Customer','Total','Method','Status'].map(col => h('th', { key:col, className:'p-3 font-bold' }, col)))
+              ),
+              h('tbody', null,
+                orders.map(o => h('tr', { key:o.id, className:'border-t border-gray-50 hover:bg-slate-50/50' },
+                  h('td', { className:'p-3 font-mono font-semibold text-blue-900' }, `#${o.id}`),
+                  h('td', { className:'p-3 font-bold' }, o.customerName),
+                  h('td', { className:'p-3 font-black' }, `GH¢ ${o.total.toFixed(2)}`),
+                  h('td', { className:'p-3 text-gray-500 uppercase' }, o.paymentMethod.replace(/_/g,' ')),
+                  h('td', { className:'p-3' }, h('span', { className:`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${o.status==='delivered'?'bg-green-100 text-green-800':o.status==='pending'?'bg-yellow-100 text-yellow-800':'bg-blue-100 text-blue-800'}` }, o.status))
+                ))
+              )
+            )
+          )
+        )
+      ),
+      mod === 'services' && h('div', { className:'space-y-4' },
+        h('h3', { className:'font-extrabold text-xl text-[#0B1F5B]' }, 'Service Management'),
+        h('div', { className:'overflow-x-auto rounded-xl border border-gray-100' },
+          h('table', { className:'w-full text-xs text-left' },
+            h('thead', { className:'bg-[#0B1F5B] text-white' },
+              h('tr', null, ['Name','Category','Price (GH¢)','Discount'].map(col => h('th', { key:col, className:'p-3 font-bold' }, col)))
+            ),
+            h('tbody', null,
+              services.map(s => h('tr', { key:s.id, className:'border-t border-gray-100 hover:bg-slate-50/50' },
+                h('td', { className:'p-3 font-bold text-gray-900' }, s.name),
+                h('td', { className:'p-3 uppercase text-[10px] text-gray-500' }, s.category.replace(/_/g,' ')),
+                h('td', { className:'p-3 font-black text-blue-900' }, s.price===0?'Commission':s.price.toFixed(2)),
+                h('td', { className:'p-3 text-[#3FAE2A] font-bold' }, s.discountPercentage+'%')
+              ))
+            )
+          )
+        )
+      ),
+      mod === 'products' && h('div', { className:'space-y-4' },
+        h('h3', { className:'font-extrabold text-xl text-[#0B1F5B]' }, 'Products Inventory'),
+        h('div', { className:'overflow-x-auto rounded-xl border border-gray-100' },
+          h('table', { className:'w-full text-xs text-left' },
+            h('thead', { className:'bg-[#0B1F5B] text-white' },
+              h('tr', null, ['Product Name','Category','Price','Stock'].map(col => h('th', { key:col, className:'p-3 font-bold' }, col)))
+            ),
+            h('tbody', null,
+              products.map(p => h('tr', { key:p.id, className:'border-t border-gray-100 hover:bg-slate-50/50' },
+                h('td', { className:'p-3 font-bold text-gray-900' }, p.name),
+                h('td', { className:'p-3 text-[10px] uppercase text-gray-500' }, p.category),
+                h('td', { className:'p-3 font-bold' }, `GH¢ ${p.price}`),
+                h('td', { className:'p-3' }, h('span', { className:`px-2 py-0.5 rounded-full text-[10px] font-bold ${p.inventory>10?'bg-green-50 text-green-700':'bg-red-50 text-red-700'}` }, p.inventory+' units'))
+              ))
+            )
+          )
+        )
+      ),
+      mod === 'jobs' && h('div', { className:'space-y-4' },
+        h('h3', { className:'font-extrabold text-xl text-[#0B1F5B]' }, 'HR Job Postings'),
+        h('div', { className:'grid grid-cols-1 md:grid-cols-2 gap-4' },
+          jobs.map(j => h('div', { key:j.id, className:'p-5 border border-gray-100 rounded-2xl bg-slate-50/40' },
+            h('div', { className:'flex justify-between items-start' },
+              h('h4', { className:'font-bold text-gray-900' }, j.title),
+              h('span', { className:`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${j.status==='open'?'bg-green-100 text-green-800':'bg-red-100 text-red-800'}` }, j.status)
+            ),
+            h('p', { className:'text-xs text-gray-400 mt-1' }, j.department),
+            h('p', { className:'text-xs text-[#3FAE2A] font-bold mt-2' }, j.salary),
+            h('p', { className:'text-xs text-gray-500 mt-1' }, `Deadline: ${j.deadline}`)
+          ))
+        )
+      ),
+      mod === 'applications' && h('div', { className:'space-y-4' },
+        h('h3', { className:'font-extrabold text-xl text-[#0B1F5B]' }, 'Candidate Applications'),
+        applications.map(a => h('div', { key:a.id, className:'bg-slate-50 border border-gray-100 rounded-2xl p-5 space-y-3' },
+          h('div', { className:'flex justify-between items-start' },
+            h('div', null, h('h4', { className:'font-bold text-blue-900' }, a.applicantName), h('p', { className:'text-xs text-gray-400' }, a.vacancyTitle)),
+            h('span', { className:`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${a.status==='accepted'?'bg-green-100 text-green-800':a.status==='rejected'?'bg-red-100 text-red-800':a.status==='shortlisted'?'bg-yellow-100 text-yellow-800':'bg-blue-100 text-blue-800'}` }, a.status.replace(/_/g,' '))
+          ),
+          h('p', { className:'text-xs text-gray-500' }, a.applicantEmail, ' • ', a.applicantPhone),
+          h('p', { className:'text-xs text-gray-600 font-sans leading-relaxed bg-white p-3 rounded-xl border border-gray-100' }, a.coverLetter)
+        ))
+      ),
+      mod === 'settings' && h('div', { className:'space-y-5' },
+        h('h3', { className:'font-extrabold text-xl text-[#0B1F5B]' }, 'System Settings'),
+        h('div', { className:'bg-blue-50 border border-blue-100 rounded-2xl p-5 space-y-3 text-xs text-[#0B1F5B]' },
+          [['Business Name','BONSINVII ALI ENTERPRISE'],['Slogan','Innovation & Creativity'],['Phone','+233 557832364'],['Email','bonsinviialienterprise@gmail.com'],['Address','Jonga Junction, Wa-UWR, Ghana'],['Hours','Mon–Sat 7:30AM – 8:30PM']].map(([k,v]) =>
+            h('div', { key:k, className:'flex justify-between items-center border-b border-blue-100 pb-2' },
+              h('span', { className:'font-bold text-gray-500' }, k+':'),
+              h('span', { className:'font-bold text-gray-900' }, v)
+            )
+          )
+        ),
+        h('p', { className:'text-xs text-gray-400 italic' }, user.role !== 'super_admin' ? '⚠️ Only Super Admin can modify enterprise settings.' : '✓ You have full settings access as Super Admin.')
+      ),
+      mod === 'logs' && h('div', { className:'space-y-4' },
+        h('h3', { className:'font-extrabold text-xl text-[#0B1F5B]' }, 'Access Security Logs'),
+        h('div', { className:'space-y-2' },
+          logs.map((l,i) => h('div', { key:i, className:'flex gap-3 p-3 bg-slate-50 rounded-xl border border-gray-100 text-xs' },
+            h('span', { className:'font-mono text-gray-400 shrink-0' }, new Date(l.timestamp).toLocaleTimeString()),
+            h('span', { className:'font-bold text-gray-700' }, l.userName+':'),
+            h('span', { className:'text-gray-500' }, l.action)
+          ))
+        )
+      )
+    )
+  );
+}
+
+// ============================================================
+// MAIN APP
+// ============================================================
+function App() {
+  const [tab, setTab] = useState('home');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('bons_theme') || 'light');
+  const [quoteOpen, setQuoteOpen] = useState(false);
+  const [bookingService, setBookingService] = useState(null);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPass, setLoginPass] = useState('');
+  const [contactName, setContactName] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactMsg, setContactMsg] = useState('');
+  const [contactDone, setContactDone] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterDone, setNewsletterDone] = useState(false);
+
+  // Use seed data since no backend in static HTML
+  const [products] = useState(SEED_PRODUCTS);
+  const [services] = useState(SEED_SERVICES);
+  const [jobs] = useState(SEED_JOBS);
+  const [applications] = useState(SEED_APPLICATIONS);
+  const [orders] = useState(SEED_ORDERS);
+  const [logs] = useState([{ timestamp: new Date().toISOString(), userName:'System', action:'Bonsinvii Enterprise portal initialized successfully.' }]);
+
+  useEffect(() => { localStorage.setItem('bons_theme', theme); }, [theme]);
+  const dark = theme === 'dark';
+
+  const login = (e) => {
+    e.preventDefault();
+    const u = loginEmail.toLowerCase();
+    if (u === 'admin@bonsinvii.com' && loginPass === 'admin123') { setUser({ name:'Suleman Ali', role:'super_admin', email:u }); }
+    else if (u === 'manager@bonsinvii.com' && loginPass === 'manager123') { setUser({ name:'Manager Kofi', role:'manager', email:u }); }
+    else if (u === 'staff@bonsinvii.com' && loginPass === 'staff123') { setUser({ name:'Staff Sule', role:'staff', email:u }); }
+    else if (loginEmail && loginPass) { setUser({ name:loginEmail.split('@')[0], role:'customer', email:loginEmail }); }
+    else { alert('Invalid credentials'); return; }
+    setLoginOpen(false); setLoginEmail(''); setLoginPass('');
+    setTab('portal');
+    triggerNotif('push','Login Successful',`Welcome! Role: ${(u==='admin@bonsinvii.com'?'super_admin':u==='manager@bonsinvii.com'?'manager':'staff').replace('_',' ')}`,loginEmail);
+  };
+
+  const contactSubmit = (e) => {
+    e.preventDefault();
+    setContactDone(true);
+    triggerNotif('whatsapp','Inquiry Received',`"${contactMsg.slice(0,40)}..." routed to director WhatsApp.`,'+233 557832364');
+    setTimeout(()=>{setContactDone(false);setContactName('');setContactEmail('');setContactMsg('');},4000);
+  };
+
+  const navTabs = [['home','🏠 Home'],['about','ℹ️ About'],['services','⚙️ Services'],['shop','🛍️ Shop'],['careers','💼 Careers'],['contact','📞 Contact']];
+  const c = {
+    bg: dark ? 'bg-slate-950 text-slate-100' : 'bg-[#F8F9FA] text-gray-900',
+    card: dark ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100',
+    input: dark ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-400' : 'bg-white border-gray-200 text-gray-900',
+    text: dark ? 'text-slate-300' : 'text-gray-600',
+    heading: dark ? 'text-blue-400' : 'text-[#0B1F5B]'
+  };
+
+  return h('div', { className:`min-h-screen ${c.bg} flex flex-col transition-all` },
+    // HEADER
+    h('header', { className:`sticky top-0 z-40 ${dark?'bg-slate-900/95 border-slate-800':'bg-white/95 border-gray-100'} backdrop-blur-md border-b shadow-sm` },
+      h('div', { className:'max-w-7xl mx-auto px-4 sm:px-6' },
+        h('div', { className:'flex justify-between items-center h-16' },
+          h('div', { onClick:()=>setTab('home'), className:'flex items-center gap-2.5 cursor-pointer group shrink-0' },
+            h('div', { className:'bg-[#0B1F5B] group-hover:bg-[#3FAE2A] p-2 rounded-xl transition-all' }, h('span', { className:'text-white text-sm font-black' }, '🏢')),
+            h('div', null,
+              h('h1', { className:'font-black text-base text-[#0B1F5B] tracking-tight uppercase leading-none' }, 'BONSINVII ALI ', h('span', { className:'text-[#3FAE2A]' }, 'ENTERPRISE')),
+              h('span', { className:'text-[9px] text-[#3FAE2A] font-extrabold tracking-wider uppercase' }, 'Innovation & Creativity')
+            )
+          ),
+          h('nav', { className:'hidden lg:flex items-center gap-1 text-xs font-bold' },
+            navTabs.map(([t,l]) => h('button', { key:t, onClick:()=>setTab(t), className:`px-3 py-2 rounded-xl transition-all cursor-pointer ${tab===t?'bg-[#0B1F5B] text-white':'text-gray-600 hover:text-[#0B1F5B] hover:bg-slate-50'}` }, l))
+          ),
+          h('div', { className:'hidden lg:flex items-center gap-2' },
+            h('button', { onClick:()=>setTheme(t=>t==='light'?'dark':'light'), className:'p-2 rounded-xl border border-gray-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-sm' }, dark?'☀️':'🌙'),
+            user
+              ? h(Fragment, null,
+                  h('button', { onClick:()=>setTab('portal'), className:`px-3 py-2 rounded-xl text-xs font-bold cursor-pointer border ${tab==='portal'?'bg-[#3FAE2A] text-white border-[#3FAE2A]':'bg-white border-gray-200 text-[#0B1F5B]'}` }, `👤 ${user.name.split(' ')[0]}`),
+                  h('button', { onClick:()=>{setUser(null);setTab('home');}, className:'bg-red-50 text-red-600 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer' }, 'Logout')
+                )
+              : h('button', { onClick:()=>setLoginOpen(true), className:'bg-gradient-to-r from-[#0B1F5B] to-blue-900 text-white px-4 py-2 rounded-xl text-xs font-black cursor-pointer hover:from-[#3FAE2A] hover:to-emerald-600 transition-all' }, '🔒 Staff Portal')
+          ),
+          h('button', { onClick:()=>setMenuOpen(!menuOpen), className:'lg:hidden p-2 text-gray-600' },
+            h('div', { className:'space-y-1' }, [0,1,2].map(i=>h('div',{key:i,className:'h-0.5 w-5 bg-gray-600 transition-all'})))
+          )
+        )
+      ),
+      menuOpen && h('div', { className:`lg:hidden border-t ${dark?'bg-slate-900 border-slate-800':'bg-white border-gray-100'} px-4 py-3 space-y-1` },
+        navTabs.map(([t,l]) => h('button', { key:t, onClick:()=>{setTab(t);setMenuOpen(false);}, className:`w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${tab===t?'bg-[#0B1F5B] text-white':'text-gray-700 hover:bg-gray-50'}` }, l)),
+        h('div', { className:'flex gap-2 pt-2' },
+          h('button', { onClick:()=>setTheme(t=>t==='light'?'dark':'light'), className:'p-2 rounded-xl border border-gray-200 cursor-pointer text-sm' }, dark?'☀️':'🌙'),
+          user
+            ? h(Fragment, null,
+                h('button', { onClick:()=>{setTab('portal');setMenuOpen(false);}, className:'flex-1 bg-[#3FAE2A] text-white py-2 rounded-xl text-xs font-bold cursor-pointer' }, `👤 Portal (${user.role.replace('_',' ')})`),
+                h('button', { onClick:()=>{setUser(null);setTab('home');setMenuOpen(false);}, className:'bg-red-50 text-red-600 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer' }, 'Logout')
+              )
+            : h('button', { onClick:()=>{setLoginOpen(true);setMenuOpen(false);}, className:'flex-1 bg-[#0B1F5B] text-white py-2 rounded-xl text-xs font-bold cursor-pointer' }, '🔒 Staff Portal')
+        )
+      )
+    ),
+
+    // MAIN CONTENT
+    h('main', { className:'flex-grow max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full' },
+
+      // HOME
+      tab === 'home' && h('div', { className:'space-y-16 fade-in' },
+        // HERO
+        h('section', { className:'grid grid-cols-1 lg:grid-cols-2 gap-10 items-center' },
+          h('div', { className:'space-y-6' },
+            h('span', { className:'inline-flex items-center gap-2 bg-[#3FAE2A]/10 text-[#3FAE2A] px-3 py-1.5 rounded-full text-xs font-bold border border-[#3FAE2A]/20' }, '✨ Jonga Junction, Wa Branch'),
+            h('h1', { className:`text-4xl sm:text-5xl font-black ${c.heading} leading-tight tracking-tight` }, 'Innovation & ', h('span', { className:'text-[#3FAE2A]' }, 'Creativity'), ' at Jonga Junction'),
+            h('p', { className:`${c.text} font-sans leading-relaxed text-sm` }, 'Your premier ICT hub in Wa, Upper West Region — providing multimedia services, mobile banking, CCTV installation, and online portal assistance.'),
+            h('div', { className:'flex flex-wrap gap-3' },
+              h('button', { onClick:()=>setTab('services'), className:'bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white px-6 py-3.5 rounded-2xl text-xs font-black flex items-center gap-2 transition-all shadow-md cursor-pointer' }, '⚙️ Explore Services →'),
+              h('button', { onClick:()=>setQuoteOpen(true), className:'bg-gradient-to-r from-[#3FAE2A] to-emerald-600 text-white px-5 py-3.5 rounded-2xl text-xs font-black flex items-center gap-2 cursor-pointer shadow-md hover:from-[#0B1F5B] transition-all' }, '🧮 Get Free Estimate'),
+              h('a', { href:'tel:+233557832364', className:`${dark?'bg-slate-800 border-slate-700 text-white':'bg-white border-gray-200 text-slate-800'} border px-5 py-3.5 rounded-2xl text-xs font-black flex items-center gap-2 cursor-pointer` }, '📞 +233 557832364')
+            ),
+            h('div', { className:'grid grid-cols-3 gap-4 border-t border-gray-100 pt-4 text-xs' },
+              [['1,500+','Services Dispatched'],['512','WAEC Cards Generated'],['42','CCTV Installations']].map(([v,l]) =>
+                h('div', { key:l },
+                  h('strong', { className:`block ${c.heading} text-base font-black font-mono` }, v),
+                  h('span', { className:c.text }, l)
+                )
+              )
+            )
+          ),
+          h('div', { className:'relative' },
+            h('div', { className:'absolute inset-0 bg-gradient-to-tr from-[#3FAE2A]/20 to-blue-900/10 rounded-3xl blur-2xl rotate-3' }),
+            h('div', { className:'relative bg-white rounded-3xl shadow-2xl overflow-hidden aspect-video flex items-center justify-center' },
+              h('img', { src:'https://images.unsplash.com/photo-1531206714894-344443ee9662?w=800&q=80', alt:'Wa Ghana computer lab', className:'w-full h-full object-cover' }),
+              h('button', { onClick:()=>setQuoteOpen(true), className:'absolute inset-0 m-auto h-fit w-fit bg-[#0B1F5B] text-white border-2 border-[#3FAE2A] hover:bg-[#3FAE2A] px-5 py-3 rounded-2xl shadow-2xl font-black text-xs cursor-pointer transition-all hover:scale-105 flex items-center gap-2' }, '⚡ Get Quick Quote'),
+              h('div', { className:'absolute top-4 right-4 bg-blue-950/95 text-white p-3 rounded-2xl text-xs' }, h('span', { className:'text-[9px] font-black text-[#FFD700] block' }, 'Ghana Mobile Banking'), 'MOMO, GhanaPay'),
+              h('div', { className:'absolute bottom-4 left-4 bg-[#3FAE2A]/95 text-white p-2.5 rounded-2xl flex items-center gap-1.5 text-xs font-bold' }, '✓ WASSCE RESULTS CODES')
+            )
+          )
+        ),
+        // STATS
+        h('section', { className:`${c.card} rounded-3xl border shadow-sm p-6 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center font-sans` },
+          [['1,500+','Services Dispatched','Wa municipal and Jonga area'],['512 cards','WAEC Pins Generated','WASSCE & BECE results delivery'],['42 setups','CCTV Configurations','Wa residential defense setups'],['8 cohorts','IT Bootcamps','Microsoft Office & Code tools']].map(([v,l,s]) =>
+            h('div', { key:l },
+              h('dd', { className:`text-3xl font-black ${c.heading} font-mono` }, v),
+              h('dt', { className:'text-slate-400 text-xs font-bold uppercase tracking-wider mt-1' }, l),
+              h('span', { className:'text-[10px] text-[#3FAE2A] font-bold block mt-0.5' }, s)
+            )
+          )
+        ),
+        // SERVICE OVERVIEW
+        h('section', { className:'space-y-6' },
+          h('div', { className:'flex justify-between items-end' },
+            h('div', null,
+              h('span', { className:'text-xs font-black text-[#3FAE2A] uppercase tracking-widest block' }, 'Multimedia, Banking, CCTV, Tech'),
+              h('h2', { className:`text-2xl font-black ${c.heading}` }, 'Our Five-Line Services Core')
+            ),
+            h('button', { onClick:()=>setTab('services'), className:'text-xs font-bold text-[#0B1F5B] hover:text-[#3FAE2A] cursor-pointer flex items-center gap-1' }, 'Browse all 16 services →')
+          ),
+          h('div', { className:'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4' },
+            [['MULTIMEDIA','https://images.unsplash.com/photo-1542435503-956c469947f6?w=400&q=80','Typing, Results Check, CV Drafting'],
+             ['ONLINE PORTALS','https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&q=80','Ghana Passport & Colleges Registration'],
+             ['MOBILE BANKING','https://images.unsplash.com/photo-1563013544-824ae1d704d3?w=400&q=80','MTN MoMo, GhanaPay SIM linked'],
+             ['TECHNOLOGY','https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&q=80','CCTV installations, Web Apps, PC repairs'],
+             ['ONLINE SHOP','https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=400&q=80','Electrical appliances, routers sale']].map(([title, img, desc], i) =>
+              h('div', { key:i, onClick:()=>setTab(i===4?'shop':'services'), className:'group relative h-64 rounded-3xl overflow-hidden cursor-pointer hover:shadow-xl transition-all' },
+                h('img', { src:img, alt:title, className:'absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500' }),
+                h('div', { className:'absolute inset-0 bg-gradient-to-t from-[#0B1F5B]/90 via-[#0B1F5B]/30 to-transparent' }),
+                h('div', { className:'absolute bottom-4 left-4 z-10 text-white' },
+                  h('h4', { className:'font-black text-xs tracking-widest text-[#FFD700] uppercase' }, title),
+                  h('p', { className:'text-[11px] text-slate-200 mt-1' }, desc)
+                )
+              )
+            )
+          )
+        ),
+        h(TestimonialCarousel)
+      ),
+
+      // ABOUT
+      tab === 'about' && h('div', { className:'max-w-4xl mx-auto space-y-10 text-left fade-in' },
+        h('div', { className:'border-b border-gray-100 pb-5' },
+          h('span', { className:'text-xs font-black text-[#3FAE2A] uppercase tracking-widest block mb-2' }, 'Corporate History, Vision and Mission'),
+          h('h2', { className:`text-3xl font-extrabold ${c.heading} tracking-tight` }, 'About BONSINVII ALI ENTERPRISE'),
+          h('p', { className:`text-sm ${c.text} font-sans leading-relaxed mt-2` }, 'Operating with the primary tagline "Innovation & Creativity", Bonsinvii Ali Enterprise was founded at the heart of Wa Municipality, Upper West Region of Ghana, to provide premium solutions combining tech tooling with digital hospitality.')
+        ),
+        h('div', { className:'grid grid-cols-1 md:grid-cols-2 gap-5' },
+          h('div', { className:'bg-[#0B1F5B] text-white p-6 rounded-2xl space-y-3' },
+            h('span', { className:'text-[#FFD700] uppercase font-mono tracking-wider font-extrabold text-xs' }, 'Corporate Vision'),
+            h('p', { className:'text-slate-200 leading-relaxed text-sm' }, 'To establish Jonga Junction, Wa, as a leading biometric hub of digital technologies, Mobile Money integrations, and education support models, bridging the division gaps for candidates across northern Ghana.')
+          ),
+          h('div', { className:`${c.card} border border-l-4 border-l-[#3FAE2A] p-6 rounded-2xl space-y-3` },
+            h('span', { className:'text-[#3FAE2A] uppercase font-mono tracking-wider font-extrabold text-xs' }, 'Corporate Mission'),
+            h('p', { className:`${c.text} leading-relaxed text-sm` }, 'To provide prompt and highly responsive online enrollment setups, CCTV security structures, digital typing outputs, and biometric card services under highest level of bookkeeping and financial transactional integrity.')
+          )
+        ),
+        h('section', { className:'space-y-4' },
+          h('h3', { className:`font-extrabold ${c.heading} text-lg` }, 'Meet Our Executive Team'),
+          h('div', { className:'grid grid-cols-1 md:grid-cols-2 gap-4' },
+            TEAM.map(m => h('div', { key:m.id, className:`${c.card} border p-5 rounded-2xl space-y-2` },
+              h('div', { className:'flex items-center gap-3' },
+                h('div', { className:'h-10 w-10 rounded-xl bg-[#0B1F5B] flex items-center justify-center text-white font-black text-sm' }, m.name.split(' ').map(n=>n[0]).join('').slice(0,2)),
+                h('div', null,
+                  h('h4', { className:`font-extrabold text-sm ${c.heading}` }, m.name),
+                  h('p', { className:'text-xs text-[#3FAE2A] font-bold' }, m.role)
+                )
+              ),
+              h('p', { className:`text-xs ${c.text} font-sans leading-relaxed` }, m.bio),
+              h('p', { className:'text-xs text-gray-400 font-mono' }, m.email, ' • ', m.experience)
+            ))
+          )
+        ),
+        h('section', { className:'space-y-3' },
+          h('h3', { className:`font-extrabold ${c.heading} text-lg` }, 'Frequently Asked Questions'),
+          FAQ_DATA.map(f => {
+            const [open, setOpen] = useState(false);
+            return h('div', { key:f.id, className:`${c.card} border rounded-xl overflow-hidden` },
+              h('button', { onClick:()=>setOpen(!open), className:'w-full text-left p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50 transition-all' },
+                h('span', { className:`font-bold text-sm ${c.heading}` }, f.q),
+                h('span', { className:`transition-transform text-gray-400 ${open?'rotate-180':''}` }, '▾')
+              ),
+              open && h('div', { className:`px-4 pb-4 text-sm ${c.text} font-sans leading-relaxed border-t border-gray-100` }, h('p', { className:'mt-3' }, f.a))
+            );
+          })
+        )
+      ),
+
+      // SERVICES
+      tab === 'services' && h('div', { className:'space-y-10 fade-in' },
+        h('div', { className:`${c.card} border rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5` },
+          h('div', null,
+            h('span', { className:'text-[9px] font-mono font-black text-[#3FAE2A] uppercase tracking-wider bg-green-50 border border-green-100 px-2.5 py-0.5 rounded-full inline-block mb-1' }, 'Trade Fees & Catalogue'),
+            h('h2', { className:`text-2xl font-extrabold ${c.heading}` }, 'Comprehensive Services Catalogue'),
+            h('p', { className:`text-xs ${c.text} mt-1 font-sans` }, 'Explore our full digital and trading offerings at Wa center. Book appointments online.')
+          ),
+          h('button', { onClick:()=>setQuoteOpen(true), className:'bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white px-5 py-3 rounded-2xl text-xs font-black flex items-center gap-2 cursor-pointer shadow-md whitespace-nowrap' }, '🧮 Get Instant Quote')
+        ),
+        h('div', { className:'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 font-sans text-xs' },
+          services.map(srv => {
+            const fp = srv.price * (1 - srv.discountPercentage/100);
+            return h('div', { key:srv.id, className:`${c.card} border rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-all` },
+              h('div', { className:'space-y-2' },
+                h('span', { className:'text-[9px] font-black tracking-widest text-[#3FAE2A] bg-green-50 px-2 py-0.5 rounded-full uppercase inline-block font-mono' }, srv.category.replace(/_/g,' ')),
+                h('h4', { className:`font-extrabold text-sm ${c.heading}` }, srv.name),
+                h('p', { className:`${c.text} text-[11px] leading-relaxed` }, srv.description)
+              ),
+              h('div', { className:'flex items-center justify-between mt-3 pt-3 border-t border-gray-50' },
+                h('div', null,
+                  srv.price === 0 ? h('span', { className:'text-[#3FAE2A] font-black text-xs uppercase' }, 'Agent Commission') :
+                  srv.discountPercentage > 0
+                    ? h(Fragment, null, h('span', { className:'text-gray-400 text-[10px] line-through block' }, `GH¢ ${srv.price}`), h('span', { className:`font-black text-sm ${c.heading}` }, `GH¢ ${fp.toFixed(2)}`))
+                    : h('span', { className:`font-black text-sm ${c.heading}` }, `GH¢ ${srv.price}`)
+                ),
+                h('button', { onClick:()=>setBookingService(srv), className:'bg-gray-100 hover:bg-[#0B1F5B] hover:text-white text-slate-700 text-[10px] font-bold px-3 py-1.5 rounded-lg cursor-pointer transition-all' }, 'Book Now')
+              )
+            );
+          })
+        )
+      ),
+
+      // SHOP
+      tab === 'shop' && h(ShopPortal, { products }),
+
+      // CAREERS
+      tab === 'careers' && h(JobPortal, { jobs }),
+
+      // CONTACT
+      tab === 'contact' && h('div', { className:'space-y-8 text-left fade-in' },
+        h('div', { className:'grid grid-cols-1 lg:grid-cols-12 gap-8' },
+          h('div', { className:'lg:col-span-5 space-y-5' },
+            h('div', null,
+              h('span', { className:'text-xs font-black text-[#3FAE2A] uppercase tracking-widest block' }, 'Reach our Wa center'),
+              h('h2', { className:`text-2xl font-extrabold ${c.heading}` }, 'Contact Bonsinvii Enterprise')
+            ),
+            [['📍','Physical Address','Jonga Junction, Wa-UWR, Ghana'],['✉️','Support Email','bonsinviialienterprise@gmail.com'],['📞','Telephone Hotline','+233 557832364'],['⏰','Opening Hours','Mon–Sat: 7:30 AM – 8:30 PM']].map(([icon,label,val]) =>
+              h('div', { key:label, className:`${c.card} border p-4 rounded-2xl flex gap-3 shadow-sm` },
+                h('span', { className:'text-xl shrink-0' }, icon),
+                h('div', null,
+                  h('strong', { className:`block ${c.heading} text-sm font-bold` }, label+':'),
+                  h('span', { className:`${c.text} text-xs block mt-0.5 select-all` }, val)
+                )
+              )
+            ),
+            h('div', { className:'rounded-2xl overflow-hidden border border-gray-200 h-48' },
+              h('iframe', { src:'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3886.2!2d-2.5!3d10.06!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTDCsDAzJzM2LjAiTiAywrAzMCcwMC4wIlc!5e0!3m2!1sen!2sgh!4v1234567890', width:'100%', height:'100%', style:{border:0}, allowFullScreen:true, loading:'lazy' })
+            )
+          ),
+          h('div', { className:`lg:col-span-7 ${c.card} border rounded-3xl p-6 shadow-sm` },
+            h('h3', { className:`font-extrabold text-lg ${c.heading} mb-1` }, 'Submit Online Inquiry'),
+            h('p', { className:`text-xs ${c.text} mb-5` }, 'Our managers will respond via WhatsApp or Email within 30 minutes during standard Jonga hours.'),
+            contactDone
+              ? h('div', { className:'p-8 text-center space-y-3 bg-emerald-50 rounded-2xl border border-emerald-100' },
+                  h('div', { className:'text-5xl' }, '✅'),
+                  h('h4', { className:'font-extrabold text-emerald-900' }, 'Message Routed!'),
+                  h('p', { className:'text-xs text-emerald-700' }, 'Your contact details have been dispatched to our director\'s secure terminal. Thank you!')
+                )
+              : h('form', { onSubmit:contactSubmit, className:'space-y-4 text-xs' },
+                  h('div', { className:'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+                    h('input', { type:'text', required:true, value:contactName, onChange:e=>setContactName(e.target.value), placeholder:'Your Name *', className:`w-full border rounded-xl px-3 py-2 ${c.input}` }),
+                    h('input', { type:'email', required:true, value:contactEmail, onChange:e=>setContactEmail(e.target.value), placeholder:'Email Address *', className:`w-full border rounded-xl px-3 py-2 ${c.input}` })
+                  ),
+                  h('textarea', { required:true, rows:5, value:contactMsg, onChange:e=>setContactMsg(e.target.value), placeholder:'Specify CCTV wiring requirements, results checking issues, or software consultation...', className:`w-full border rounded-xl px-3 py-2 ${c.input}` }),
+                  h('button', { type:'submit', className:'w-full bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white font-extrabold py-3 rounded-xl cursor-pointer transition-colors text-xs uppercase tracking-wide' }, '📤 Dispatch Message Stream')
+                )
+          )
+        )
+      ),
+
+      // PORTAL
+      tab === 'portal' && h('div', { className:'space-y-6' },
+        user
+          ? user.role === 'customer'
+            ? h('div', { className:'max-w-3xl mx-auto space-y-4' },
+                h('div', { className:`${c.card} border rounded-3xl p-5 shadow-sm` },
+                  h('h3', { className:`font-extrabold ${c.heading} text-lg` }, `Welcome, ${user.name}`),
+                  h('p', { className:`text-xs ${c.text}` }, 'Customer Account Dashboard'),
+                  h('div', { className:'mt-4 space-y-3' },
+                    orders.map(o => h('div', { key:o.id, className:'bg-slate-50 border border-gray-100 rounded-2xl p-4 text-xs space-y-2' },
+                      h('div', { className:'flex justify-between' },
+                        h('span', { className:'font-extrabold text-[#0B1F5B] font-mono' }, '#'+o.id),
+                        h('span', { className:`uppercase font-bold px-2 py-0.5 rounded-full ${o.status==='delivered'?'bg-green-100 text-green-800':'bg-blue-100 text-blue-800'}` }, o.status)
+                      ),
+                      h('p', { className:'font-bold text-gray-700' }, o.items.map(i=>i.productName).join(', ')),
+                      h('div', { className:'flex justify-between text-gray-500' },
+                        h('span', null, 'Total: ', h('strong', null, `GH¢ ${o.total}`)),
+                        h('span', null, o.date)
+                      )
+                    ))
+                  )
+                )
+              )
+            : h(AdminDashboard, { user, orders, services, products, jobs, applications, logs, onLogout:()=>{setUser(null);setTab('home');} })
+          : h('div', { className:'max-w-2xl mx-auto space-y-5' },
+              h('div', { className:`${c.card} border rounded-3xl p-6 shadow-sm text-center space-y-3` },
+                h('div', { className:'text-5xl' }, '🔒'),
+                h('h3', { className:`font-extrabold ${c.heading} text-xl` }, 'Central BONSINVII Portal'),
+                h('p', { className:`text-sm ${c.text}` }, 'Check your WAEC purchases, technical device setups, and biometrics processing statuses.'),
+                h('button', { onClick:()=>setLoginOpen(true), className:'bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white px-6 py-3 rounded-xl text-sm font-black cursor-pointer transition-all mt-2' }, '🔒 Sign In to Portal')
+              ),
+              h('div', { className:`${c.card} border rounded-3xl p-5 shadow-sm` },
+                h('h4', { className:`font-extrabold ${c.heading} mb-3` }, 'Recent Orders'),
+                orders.map(o => h('div', { key:o.id, className:'bg-slate-50 border border-gray-100 rounded-xl p-3 text-xs mb-2 flex justify-between items-center' },
+                  h('div', null,
+                    h('span', { className:'font-mono font-bold text-[#0B1F5B]' }, '#'+o.id),
+                    h('span', { className:'text-gray-500 ml-2' }, o.customerName)
+                  ),
+                  h('span', { className:'font-extrabold text-[#0B1F5B]' }, `GH¢ ${o.total}`)
+                ))
+              )
+            )
+      )
+    ),
+
+    // FOOTER
+    h('footer', { className:'bg-slate-900 text-gray-400 pt-12 pb-6 border-t border-slate-800 font-sans text-xs mt-8' },
+      h('div', { className:'max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-4 gap-8 mb-10' },
+        h('div', { className:'space-y-4' },
+          h('h4', { className:'text-white font-black text-sm uppercase' }, 'BONSINVII ALI ENTERPRISE'),
+          h('p', { className:'text-slate-400 leading-relaxed' }, 'Ghana\'s pioneering service base centered on "Innovation & Creativity". Multimedia printing, online passport applications, biometric SIM registrations and premium CCTV networks at Jonga Junction, Wa.'),
+          h('div', { className:'flex gap-2' },
+            h('a', { href:'https://www.facebook.com/profile.php?id=61551776801899', target:'_blank', className:'bg-slate-800 hover:bg-[#3FAE2A] text-white p-2 rounded-full transition-colors text-sm' }, '📘'),
+            h('a', { href:'https://youtube.com/@sulemanali-sg4fr', target:'_blank', className:'bg-slate-800 hover:bg-[#3FAE2A] text-white p-2 rounded-full transition-colors text-sm' }, '📺'),
+            h('a', { href:'https://wa.me/233557832364', target:'_blank', className:'bg-slate-800 hover:bg-[#3FAE2A] text-white px-3 py-2 rounded-full transition-colors font-bold text-xs' }, 'WA')
+          )
+        ),
+        h('div', { className:'space-y-3' },
+          h('h4', { className:'text-white font-bold text-sm' }, 'CORE PAGES'),
+          h('ul', { className:'space-y-1.5' },
+            navTabs.map(([t,l]) => h('li', { key:t }, h('button', { onClick:()=>setTab(t), className:'hover:text-white transition-colors cursor-pointer text-left' }, l.replace(/^[^\s]+ /,''))
+            ))
+          )
+        ),
+        h('div', { className:'space-y-3' },
+          h('h4', { className:'text-white font-bold text-sm' }, 'OUR SERVICES'),
+          h('ul', { className:'space-y-1.5' },
+            ['Typing & Document Editing','WAEC Results Checking','Ghana Passport Applications','MTN MoMo & GhanaPay','CCTV Dome Installation','Web Development'].map(s =>
+              h('li', { key:s }, h('button', { onClick:()=>setTab('services'), className:'hover:text-white cursor-pointer text-left' }, s))
+            )
+          )
+        ),
+        h('div', { className:'space-y-4' },
+          h('h4', { className:'text-white font-bold text-sm uppercase' }, 'Monthly Circulars'),
+          h('p', { className:'text-slate-400' }, 'Stay updated for Wa technology upgrades, e-voucher pins, and CCTV sales.'),
+          newsletterDone
+            ? h('span', { className:'text-[#3FAE2A] font-extrabold' }, '✓ Newsletter registered!')
+            : h('form', { onSubmit:(e)=>{e.preventDefault();setNewsletterDone(true);triggerNotif('email','Newsletter subscribed!','Thank you for subscribing to BONSINVII weekly circulars.',newsletterEmail);setTimeout(()=>setNewsletterDone(false),4000);}, className:'flex gap-2' },
+                h('input', { type:'email', required:true, value:newsletterEmail, onChange:e=>setNewsletterEmail(e.target.value), placeholder:'name@email.com', className:'bg-slate-800 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs w-full' }),
+                h('button', { type:'submit', className:'bg-[#3FAE2A] hover:bg-[#0B1F5B] text-white font-bold px-3 py-2 rounded-xl cursor-pointer transition-colors' }, 'Join')
+              )
+        )
+      ),
+      h('div', { className:'max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-800 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] text-slate-500' },
+        h('div', null,
+          h('p', null, '© 2026 BONSINVII ALI ENTERPRISE. All Rights Reserved. Slogan: Innovation & Creativity.'),
+          h('p', null, 'Wa Municipal, Upper West Region, Jonga Junction, Ghana. Call: +233 557832364.')
+        ),
+        h('div', { className:'flex items-center gap-2 bg-slate-950 px-3 py-2 rounded-2xl border border-slate-800' },
+          h('span', { className:'text-slate-400 text-[9px] uppercase font-black' }, 'Theme:'),
+          h('button', { onClick:()=>setTheme('light'), className:`px-2.5 py-1 rounded-lg text-[9px] font-bold cursor-pointer ${theme==='light'?'bg-[#3FAE2A] text-white':'text-slate-400 hover:text-white'}` }, '☀️ Light'),
+          h('button', { onClick:()=>setTheme('dark'), className:`px-2.5 py-1 rounded-lg text-[9px] font-bold cursor-pointer ${theme==='dark'?'bg-[#3FAE2A] text-white':'text-slate-400 hover:text-white'}` }, '🌙 Dark')
+        )
+      )
+    ),
+
+    // MODALS
+    loginOpen && h('div', { className:'fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4' },
+      h('div', { className:'bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl fade-in' },
+        h('div', { className:'text-center mb-5' },
+          h('div', { className:'text-4xl mb-2' }, '🔒'),
+          h('h3', { className:'text-xl font-bold text-[#0B1F5B]' }, 'Portal Authentication'),
+          h('p', { className:'text-xs text-gray-400' }, 'Access BONSINVII local inventory and applicant reviews securely.')
+        ),
+        h('form', { onSubmit:login, className:'space-y-3 text-xs' },
+          h('input', { type:'email', required:true, value:loginEmail, onChange:e=>setLoginEmail(e.target.value), placeholder:'admin@bonsinvii.com', className:'w-full border border-gray-200 rounded-xl px-3 py-2.5' }),
+          h('input', { type:'password', required:true, value:loginPass, onChange:e=>setLoginPass(e.target.value), placeholder:'Password (admin123)', className:'w-full border border-gray-200 rounded-xl px-3 py-2.5' }),
+          h('div', { className:'bg-blue-50 border border-blue-100 rounded-xl p-3 text-[10px] space-y-0.5 text-blue-900' },
+            h('strong', null, 'Trial credentials:'),
+            h('p', null, '• Admin: admin@bonsinvii.com | admin123'),
+            h('p', null, '• Manager: manager@bonsinvii.com | manager123'),
+            h('p', null, '• Staff: staff@bonsinvii.com | staff123'),
+            h('p', null, '• Customer: any email | any password')
+          ),
+          h('button', { type:'submit', className:'w-full bg-[#0B1F5B] hover:bg-[#3FAE2A] text-white font-extrabold py-3 rounded-xl cursor-pointer uppercase tracking-wide' }, 'Authenticate Role'),
+          h('button', { type:'button', onClick:()=>setLoginOpen(false), className:'w-full text-gray-400 hover:text-gray-600 py-2 text-xs cursor-pointer' }, 'Cancel')
+        )
+      )
+    ),
+
+    h(QuoteModal, { open:quoteOpen, onClose:()=>setQuoteOpen(false), services }),
+    h(BookingModal, { service:bookingService, onClose:()=>setBookingService(null) }),
+    h(NotificationSystem),
+    h(AIChatBot, { services })
+  );
+}
+
+// RENDER
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(h(App));
+</script>
+</body>
+</html>
